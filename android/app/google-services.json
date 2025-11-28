@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "218319658641",
+    "firebase_url": "https://lockmatedb-d9038-default-rtdb.firebaseio.com",
+    "project_id": "lockmatedb-d9038",
+    "storage_bucket": "lockmatedb-d9038.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:218319658641:android:dc6c9b3ebd051a3f0fa930",
+        "android_client_info": {
+          "package_name": "com.example.lockmate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "218319658641-m1bcmn44l71i1sjqjvf5p2vq6siv2eni.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5NOB5ardHzCjF_2aeTuEXiGhrE7CC9XM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "218319658641-m1bcmn44l71i1sjqjvf5p2vq6siv2eni.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
