@@ -34,9 +34,14 @@ dependencies:
   firebase_auth: ^6.1.1
   cloud_firestore: ^6.0.3
   firebase_storage: ^13.0.3
-  image_picker: ^1.0.7
-
-
+  image_picker: ^1.2.1
+  http: ^1.2.0
+  qr_flutter: ^4.1.0
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+  mobile_scanner: ^5.1.0
+  permission_handler: ^12.0.1
+  
 
 
 
@@ -44,7 +49,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   firebase_database: ^12.0.3
-  lottie: ^2.7.0 
+  lottie: ^2.7.0
+  mailer: ^6.1.1
+  
 
 dev_dependencies:
   flutter_test:

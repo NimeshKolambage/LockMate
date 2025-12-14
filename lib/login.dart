@@ -5,11 +5,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'signup.dart';
 import 'constants.dart';
-import 'sender_ui.dart'; 
+import 'sender_ui.dart';
 import 'RiderHomeScreen.dart';
-
-
-
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,7 +16,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -34,15 +30,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    
   }
-
- void _checkCurrentUser() {
-  User? user = _auth.currentUser;
-  if (user != null) {
-    print('🔍 User already logged in: ${user.email}');
-  }
-}
 
   @override
   void dispose() {
@@ -67,11 +55,10 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _handleLogin() async {
     if (_isLoading) return;
 
-  
-if (!_formKey.currentState!.validate()) {
-    _showSnackBar('Please fix the errors above');
-    return; 
-}
+    if (!_formKey.currentState!.validate()) {
+      _showSnackBar('Please fix the errors above');
+      return;
+    }
 
     setState(() {
       _isLoading = true;
@@ -98,11 +85,9 @@ if (!_formKey.currentState!.validate()) {
         print(' User role from Firestore: $userRole');
 
         _navigateBasedOnRole(user.uid, userEmail, userRole: userRole);
-
       } else {
         _showSnackBar('Login failed. User not found.');
       }
-
     } on FirebaseAuthException catch (e) {
       print(' Firebase Auth Error: ${e.code} - ${e.message}');
 
@@ -132,31 +117,38 @@ if (!_formKey.currentState!.validate()) {
     }
   }
 
-void _navigateBasedOnRole(String uid, String email, {String? userRole}) async {
-  try {
-    String? role = userRole;
-    if (role == null) {
-      role = await _getUserRoleFromFirestore(uid);
+  void _navigateBasedOnRole(
+    String uid,
+    String email, {
+    String? userRole,
+  }) async {
+    try {
+      String? role = userRole;
+      if (role == null) {
+        role = await _getUserRoleFromFirestore(uid);
+      }
+
+      String userName = email.split('@').first;
+      String? normalizedRole = role?.toLowerCase();
+
+      print('Navigating with role: $role ($normalizedRole)');
+
+      if (normalizedRole == 'mainuser') {
+        _navigateToScreen(SenderHomeScreen(senderName: userName), 'MainUser');
+      } else if (normalizedRole == 'rider') {
+        _navigateToScreen(RiderHomeScreen(riderName: userName), 'Rider');
+      } else {
+        print('Unknown or null role: $role. Defaulting to MainUser.');
+        _navigateToScreen(
+          SenderHomeScreen(senderName: userName),
+          'Default MainUser',
+        );
+      }
+    } catch (e) {
+      print('Navigation error: $e');
+      _showSnackBar('Error navigating to dashboard');
     }
-
-    String userName = email.split('@').first;
-    String? normalizedRole = role?.toLowerCase();
-
-    print('Navigating with role: $role ($normalizedRole)');
-
-    if (normalizedRole == 'mainuser') {
-      _navigateToScreen(SenderHomeScreen(senderName: userName), 'MainUser');
-    } else if (normalizedRole == 'rider') {
-      _navigateToScreen(RiderHomeScreen(riderName: userName), 'Rider');
-    } else {
-      print('Unknown or null role: $role. Defaulting to MainUser.');
-      _navigateToScreen(SenderHomeScreen(senderName: userName), 'Default MainUser');
-    }
-  } catch (e) {
-    print('Navigation error: $e');
-    _showSnackBar('Error navigating to dashboard');
   }
-}
 
   void _navigateToScreen(Widget screen, String screenName) {
     if (mounted) {
@@ -173,7 +165,10 @@ void _navigateBasedOnRole(String uid, String email, {String? userRole}) async {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: message.contains('❌') || message.contains('Error') || message.contains('failed')
+          backgroundColor:
+              message.contains('❌') ||
+                  message.contains('Error') ||
+                  message.contains('failed')
               ? Colors.red
               : AppColors.goldenYellow,
           behavior: SnackBarBehavior.floating,
@@ -210,15 +205,16 @@ void _navigateBasedOnRole(String uid, String email, {String? userRole}) async {
 
       final testQuery = _firestore.collection('users').limit(1);
       final testSnapshot = await testQuery.get();
-      print('Firestore connection test: ${testSnapshot.docs.length} users found');
+      print(
+        'Firestore connection test: ${testSnapshot.docs.length} users found',
+      );
 
       final usersSnapshot = await _firestore.collection('users').get();
       print('Total users in Firestore: ${usersSnapshot.docs.length}');
 
       for (var doc in usersSnapshot.docs.take(3)) {
-          print('User ID: ${doc.id}, Role: ${doc.data()['role']}');
+        print('User ID: ${doc.id}, Role: ${doc.data()['role']}');
       }
-
     } catch (e) {
       print(' Firebase status check failed: $e');
     }
@@ -253,10 +249,7 @@ void _navigateBasedOnRole(String uid, String email, {String? userRole}) async {
                   SizedBox(height: 8),
                   Text(
                     "Sign in to continue",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white70,
-                    ),
+                    style: TextStyle(fontSize: 16, color: Colors.white70),
                   ),
                 ],
               ),
@@ -426,7 +419,10 @@ void _navigateBasedOnRole(String uid, String email, {String? userRole}) async {
                         children: [
                           const Text(
                             "Don't have an account? ",
-                            style: TextStyle(fontSize: 15, color: Colors.black54),
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: Colors.black54,
+                            ),
                           ),
                           GestureDetector(
                             onTap: () {
