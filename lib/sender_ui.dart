@@ -540,12 +540,16 @@ class _SenderDashboardTab extends StatelessWidget {
                 StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
                       .collection('delivery_requests')
-                      .where('receiver_special_user_id', isEqualTo: senderSpecialUserId)
+                      .where(
+                        'receiver_special_user_id',
+                        isEqualTo: senderSpecialUserId,
+                      )
                       .limit(1)
                       .snapshots(),
                   builder: (context, snapshot) {
-                    bool hasParcels = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
-                    
+                    bool hasParcels =
+                        snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+
                     if (hasParcels) {
                       // User has parcels - show active Track Parcel button
                       return _ParcelTypeCard(
@@ -574,7 +578,10 @@ class _SenderDashboardTab extends StatelessWidget {
                               const SnackBar(
                                 content: Row(
                                   children: [
-                                    Icon(Icons.info_outline, color: Colors.white),
+                                    Icon(
+                                      Icons.info_outline,
+                                      color: Colors.white,
+                                    ),
                                     SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
@@ -1061,24 +1068,31 @@ class _SendParcelFormScreenState extends State<_SendParcelFormScreen> {
   bool isQrGenerated = false;
   bool isSending = false;
   String _generateCompactQrString() {
-  // We MUST limit text length or the QR code will become too complex for the OLED
-  String cleanAddress = addressController.text.replaceAll('\n', ' '); // Remove newlines
-  String shortAddress = cleanAddress.length > 15 
-      ? cleanAddress.substring(0, 15) // Limit address to 15 chars
-      : cleanAddress;
+    // We MUST limit text length or the QR code will become too complex for the OLED
+    String cleanAddress = addressController.text.replaceAll(
+      '\n',
+      ' ',
+    ); // Remove newlines
+    String shortAddress = cleanAddress.length > 15
+        ? cleanAddress.substring(0, 15) // Limit address to 15 chars
+        : cleanAddress;
 
-  String shortSender = widget.senderSpecialUserId.length > 8
-      ? widget.senderSpecialUserId.substring(0, 8) // Limit sender to 8 chars
-      : widget.senderSpecialUserId;
-      
-  String shortReceiver = receiverNameController.text.length > 8
-      ? receiverNameController.text.substring(0, 8) // Limit receiver to 8 chars
-      : receiverNameController.text;
+    String shortSender = widget.senderSpecialUserId.length > 8
+        ? widget.senderSpecialUserId.substring(0, 8) // Limit sender to 8 chars
+        : widget.senderSpecialUserId;
 
-  // Format: S:Sender|R:Receiver|P:Phone|A:Address
-  // resulting string is approx 50-60 chars, fitting in QR Version 4
-  return "S:$shortSender|R:$shortReceiver|P:${phoneController.text}|A:$shortAddress";
-}
+    String shortReceiver = receiverNameController.text.length > 8
+        ? receiverNameController.text.substring(
+            0,
+            8,
+          ) // Limit receiver to 8 chars
+        : receiverNameController.text;
+
+    // Format: S:Sender|R:Receiver|P:Phone|A:Address
+    // resulting string is approx 50-60 chars, fitting in QR Version 4
+    return "S:$shortSender|R:$shortReceiver|P:${phoneController.text}|A:$shortAddress";
+  }
+
   String generatePin() {
     final random = Random();
     return (1000 + random.nextInt(9000)).toString();
@@ -1214,7 +1228,10 @@ LockMate Delivery System
   // ═══════════════════════════════════════════════════════════════
   // ✅ FIX 1: වැඩිදියුණු කළ Firestore PIN Update Function
   // ═══════════════════════════════════════════════════════════════
-  Future<void> _updateLatestPinInFirestore(String pin, String trackingId) async {
+  Future<void> _updateLatestPinInFirestore(
+    String pin,
+    String trackingId,
+  ) async {
     try {
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('🔥 FIRESTORE UPDATE STARTING...');
@@ -1236,7 +1253,7 @@ LockMate Delivery System
           .doc('LatestPin');
 
       debugPrint('🔄 Attempting to write to Firestore...');
-      
+
       await docRef.set({
         'pin': pin,
         'tracking_id': trackingId,
@@ -1250,7 +1267,7 @@ LockMate Delivery System
       // VERIFY: Read back to confirm
       await Future.delayed(const Duration(milliseconds: 500));
       final snapshot = await docRef.get();
-      
+
       if (snapshot.exists) {
         final data = snapshot.data();
         debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -1263,14 +1280,13 @@ LockMate Delivery System
         debugPrint('⚠️ WARNING: Document not found after write');
         throw Exception('Failed to verify Firestore update');
       }
-      
     } catch (e, stackTrace) {
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('❌ FIRESTORE UPDATE FAILED');
       debugPrint('Error: $e');
       debugPrint('Stack trace: $stackTrace');
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
+
       // Re-throw to handle in calling function
       rethrow;
     }
@@ -1289,7 +1305,7 @@ LockMate Delivery System
       debugPrint('📌 PIN: $pin');
       debugPrint('📦 Tracking ID: $trackingId');
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
+
       // Check authentication
       User? currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser == null) {
@@ -1297,13 +1313,13 @@ LockMate Delivery System
         throw Exception('User must be logged in');
       }
       debugPrint('✅ User authenticated: ${currentUser.email}');
-      
+
       // IMPORTANT: Match the structure shown in Firebase Console
       // Path: Config/LatestPin
       final DatabaseReference ref = FirebaseDatabase.instance
           .ref('Config')
           .child('LatestPin');
-      
+
       debugPrint('🔄 Attempting to write to Realtime DB Config/LatestPin...');
 
       await ref.set({
@@ -1315,11 +1331,11 @@ LockMate Delivery System
       });
 
       debugPrint('✅ Realtime DB write completed');
-      
+
       // VERIFY: Read back to confirm
       await Future.delayed(const Duration(milliseconds: 500));
       final snapshot = await ref.get();
-      
+
       if (snapshot.exists) {
         final data = snapshot.value as Map<dynamic, dynamic>;
         debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -1332,7 +1348,6 @@ LockMate Delivery System
         debugPrint('⚠️ WARNING: Data not found after write');
         throw Exception('Failed to verify Realtime DB update');
       }
-      
     } catch (e, stackTrace) {
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('❌ REALTIME DB UPDATE FAILED');
@@ -1340,7 +1355,7 @@ LockMate Delivery System
       debugPrint('Error type: ${e.runtimeType}');
       debugPrint('Stack trace: $stackTrace');
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
+
       // Re-throw to handle in calling function
       rethrow;
     }
@@ -1466,7 +1481,7 @@ LockMate Delivery System
 
     try {
       String pin = generatePin();
-      
+
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('🎯 PARCEL CREATION STARTED');
       debugPrint('📌 Generated PIN: $pin');
@@ -1476,7 +1491,6 @@ LockMate Delivery System
       String qrContentData =
           "${widget.senderSpecialUserId}|${receiverNameController.text}|${addressController.text}";
 
- 
       User? currentUser = FirebaseAuth.instance.currentUser;
       String senderEmail = currentUser?.email ?? 'Unknown';
 
@@ -1501,7 +1515,6 @@ LockMate Delivery System
         });
         return;
       }
-
 
       DocumentReference docRef = await FirebaseFirestore.instance
           .collection('delivery_requests')
@@ -1548,38 +1561,36 @@ LockMate Delivery System
           'qr_code_data': qrContentData,
         },
       );
-    await FirebaseDatabase.instance
-    .ref("/qrcode/data")
-    .set(qrContentData); // OR qrContentData
-// Inside sendToFirestore method
-try {
-  debugPrint("Attempting to write to Realtime DB: /qrcode/data");
-  
-  await FirebaseDatabase.instance
-    .ref("/qrcode/data")
-    .set(qrContentData) // Use qrContentData if you want the full details, or trackingId for short
-    .then((_) => debugPrint("SUCCESS: Wrote to Realtime DB"))
-    .catchError((err) => debugPrint("ERROR writing to RTDB: $err"));
-    
-} catch (e) {
-  debugPrint("CRITICAL ERROR writing to RTDB: $e");
-}
+      await FirebaseDatabase.instance
+          .ref("/qrcode/data")
+          .set(qrContentData); // OR qrContentData
+      // Inside sendToFirestore method
+      try {
+        debugPrint("Attempting to write to Realtime DB: /qrcode/data");
+
+        await FirebaseDatabase.instance
+            .ref("/qrcode/data")
+            .set(
+              qrContentData,
+            ) // Use qrContentData if you want the full details, or trackingId for short
+            .then((_) => debugPrint("SUCCESS: Wrote to Realtime DB"))
+            .catchError((err) => debugPrint("ERROR writing to RTDB: $err"));
+      } catch (e) {
+        debugPrint("CRITICAL ERROR writing to RTDB: $e");
+      }
       debugPrint('✅ Delivery request synced to Realtime DB');
 
-      
-      
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('🔐 STARTING PIN UPDATES');
       debugPrint('📌 PIN to update: $pin');
       debugPrint('📦 Tracking ID: $trackingId');
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
+
       bool firestoreSuccess = false;
       bool realtimeDbSuccess = false;
       String firestoreError = '';
       String realtimeDbError = '';
-      
-  
+
       try {
         debugPrint('🔄 Attempting Firestore update...');
         await _updateLatestPinInFirestore(pin, trackingId);
@@ -1589,10 +1600,8 @@ try {
         firestoreError = e.toString();
         debugPrint('❌ Firestore PIN update: FAILED - $e');
       }
-      
 
       await Future.delayed(const Duration(milliseconds: 500));
-      
 
       try {
         debugPrint('🔄 Attempting Realtime DB update...');
@@ -1603,11 +1612,15 @@ try {
         realtimeDbError = e.toString();
         debugPrint('❌ Realtime DB PIN update: FAILED - $e');
       }
-      
+
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('📊 PIN UPDATE SUMMARY:');
-      debugPrint('Firestore: ${firestoreSuccess ? "✅ SUCCESS" : "❌ FAILED: $firestoreError"}');
-      debugPrint('Realtime DB: ${realtimeDbSuccess ? "✅ SUCCESS" : "❌ FAILED: $realtimeDbError"}');
+      debugPrint(
+        'Firestore: ${firestoreSuccess ? "✅ SUCCESS" : "❌ FAILED: $firestoreError"}',
+      );
+      debugPrint(
+        'Realtime DB: ${realtimeDbSuccess ? "✅ SUCCESS" : "❌ FAILED: $realtimeDbError"}',
+      );
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
       // Show detailed error if both failed
@@ -1618,7 +1631,7 @@ try {
               content: Text(
                 '❌ PIN update failed!\n'
                 'Firestore: $firestoreError\n'
-                'Realtime DB: $realtimeDbError'
+                'Realtime DB: $realtimeDbError',
               ),
               backgroundColor: Colors.red,
               duration: const Duration(seconds: 10),
@@ -1637,7 +1650,6 @@ try {
         address: addressController.text,
         description: descriptionController.text,
       );
-
 
       await _sendParcelNotification(
         senderSpecialUserId: widget.senderSpecialUserId,
@@ -1661,7 +1673,8 @@ try {
       }
 
       setState(() {
-        qrData = '''
+        qrData =
+            '''
 {
   "sender_id": "${widget.senderSpecialUserId}",
   "receiver_name": "${receiverNameController.text}",
@@ -1673,7 +1686,6 @@ try {
         isSending = false;
       });
 
-     
       String updateStatus = '';
       if (firestoreSuccess && realtimeDbSuccess) {
         updateStatus = '\n✅ PIN updated in both databases';
@@ -1695,24 +1707,23 @@ try {
               "$updateStatus",
             ),
             duration: const Duration(seconds: 8),
-            backgroundColor: firestoreSuccess && realtimeDbSuccess 
-                ? Colors.green 
+            backgroundColor: firestoreSuccess && realtimeDbSuccess
+                ? Colors.green
                 : Colors.orange,
           ),
         );
       }
-      
     } catch (e, stackTrace) {
       setState(() {
         isSending = false;
       });
-      
+
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       debugPrint('❌ CRITICAL ERROR in sendToFirestore');
       debugPrint('Error: $e');
       debugPrint('Stack trace: $stackTrace');
       debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -1966,7 +1977,6 @@ class ViewMyParcelsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 10),
-                         
                         ],
                       ),
                     ],
@@ -2286,9 +2296,8 @@ class TrackParcelScreen extends StatefulWidget {
 
 class _TrackParcelScreenState extends State<TrackParcelScreen> {
   late MapController _mapController;
-  
- 
-  LatLng _currentLocation = const LatLng(6.0535, 80.2210); 
+
+  LatLng _currentLocation = const LatLng(6.0535, 80.2210);
   bool _hasLocationData = false;
 
   @override
@@ -2308,7 +2317,6 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
         double lat = 0.0;
         double lng = 0.0;
 
-
         if (data['lat'] != null) {
           lat = double.tryParse(data['lat'].toString()) ?? 0.0;
         }
@@ -2319,10 +2327,9 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
         if (mounted && lat != 0.0 && lng != 0.0) {
           setState(() {
             _currentLocation = LatLng(lat, lng);
-            _hasLocationData = true; 
+            _hasLocationData = true;
           });
 
- 
           _mapController.move(_currentLocation, 15.0);
         }
       }
@@ -2347,13 +2354,13 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: const LatLng(6.0535, 80.2210), 
+              initialCenter: const LatLng(6.0535, 80.2210),
               initialZoom: 15.0,
             ),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'lk.lockmate.tracking_app', 
+                userAgentPackageName: 'lk.lockmate.tracking_app',
               ),
               MarkerLayer(
                 markers: [
@@ -2369,11 +2376,16 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(5),
-                              boxShadow: const [BoxShadow(blurRadius: 5, color: Colors.black26)]
+                              boxShadow: const [
+                                BoxShadow(blurRadius: 5, color: Colors.black26),
+                              ],
                             ),
                             child: const Text(
-                              "My Parcel", 
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)
+                              "My Parcel",
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                           const Icon(
@@ -2388,7 +2400,7 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
               ),
             ],
           ),
-          
+
           if (!_hasLocationData)
             Positioned(
               bottom: 20,
@@ -2403,16 +2415,16 @@ class _TrackParcelScreenState extends State<TrackParcelScreen> {
                     BoxShadow(
                       color: Colors.black.withOpacity(0.1),
                       blurRadius: 10,
-                    )
+                    ),
                   ],
                 ),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 20, 
-                      height: 20, 
-                      child: CircularProgressIndicator(strokeWidth: 2)
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     SizedBox(width: 15),
                     Text("Connecting to GPS..."),
